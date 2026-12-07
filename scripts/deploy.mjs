@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const SW = 'data/raw/Water_Level_Daily_High-Low_(Tidal)_SW26_2607123636.xlsx';
-const tmp = path.join(os.tmpdir(), 'sw26-hold.xlsx');
+const tmp = path.resolve('..', 'sw26-hold.xlsx'); // same drive, outside the repo
 const run = (c, o = {}) => execSync(c, { stdio: 'inherit', ...o });
 const had = fs.existsSync(SW);
 if (had) fs.renameSync(SW, tmp);
