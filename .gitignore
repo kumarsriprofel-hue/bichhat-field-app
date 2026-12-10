@@ -6,3 +6,4 @@ tsconfig.tsbuildinfo
 # Purchased BWDB gauge data: not redistributed (the build works without it)
 data/raw/*SW26*
 public/data/sw26.json
+apk
