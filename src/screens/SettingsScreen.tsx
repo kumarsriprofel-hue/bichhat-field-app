@@ -9,6 +9,7 @@ import { importBackup, MergeReport, runBackup } from '../export/backup';
 import { buildPublicationExport } from '../export/publication';
 import { downloadBlob } from '../export/util';
 import { clearDemoData, loadDemoData } from '../demo';
+import { CloudCard } from '../cloud/CloudCard';
 
 export function SettingsScreen() {
   const { t } = useT();
@@ -84,6 +85,7 @@ export function SettingsScreen() {
         </label>
       </div>
 
+      <CloudCard />
       <ConsentSettings />
       <TileSettings />
       <BackupSettings />

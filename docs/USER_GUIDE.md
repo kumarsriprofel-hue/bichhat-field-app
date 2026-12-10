@@ -2,6 +2,7 @@
 
 ## English
 
+0. **Sign in.** Open the app online, tap *Register* (name, email, password) and confirm the email. Wait until the project lead approves you, then *Sign in*. After that the app works offline. Saved records and photos upload by themselves when the phone is online (☁ in the top bar shows how many are waiting).
 1. **Before you start.** Settings: Device ID (P1, P2 … different on every phone), team list, your name. Demo mode **OFF** for real work.
 2. **Every morning.** Home → *Start today’s session*. Fill weather, river state, equipment and the benchmark. Every record is linked to this session.
 3. **New record.** Home → *New record* → pick the form. Everything autosaves as a draft. Tap *Save record* at the end. Red * = required.
@@ -15,6 +16,7 @@
 
 ## বাংলা
 
+০. **সাইন ইন।** ইন্টারনেট চালু রেখে অ্যাপ খুলুন, *নিবন্ধন* চাপুন (নাম, ইমেইল, পাসওয়ার্ড) এবং ইমেইলে নিশ্চিত করুন। প্রকল্প প্রধান অনুমোদন করলে *সাইন ইন* করুন। এরপর অ্যাপ অফলাইনে কাজ করবে। সংরক্ষিত রেকর্ড ও ছবি ফোন অনলাইনে এলে নিজে থেকেই আপলোড হয় (উপরের ☁ চিহ্নে অপেক্ষমাণ সংখ্যা দেখায়)।
 ১. **শুরু করার আগে।** সেটিংস: ডিভাইস আইডি (P1, P2 … প্রতিটি ফোনে আলাদা), দলের তালিকা, আপনার নাম। আসল কাজে ডেমো মোড **বন্ধ** রাখুন।
 ২. **প্রতিদিন সকালে।** হোম → *আজকের সেশন শুরু করুন*। আবহাওয়া, নদীর অবস্থা, যন্ত্রপাতি ও বেঞ্চমার্ক লিখুন। প্রতিটি রেকর্ড এই সেশনের সাথে যুক্ত হয়।
 ৩. **নতুন রেকর্ড।** হোম → *নতুন রেকর্ড* → ফর্ম বাছুন। সবকিছু খসড়া হিসেবে নিজে থেকেই সংরক্ষিত হয়। শেষে *রেকর্ড সংরক্ষণ* চাপুন। লাল * = আবশ্যক।

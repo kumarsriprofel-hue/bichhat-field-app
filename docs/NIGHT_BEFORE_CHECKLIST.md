@@ -3,6 +3,9 @@
 ## Phones / ফোন
 - [ ] Every phone charged to 100 %; power banks charged; charging cables packed. / সব ফোন ১০০% চার্জ, পাওয়ার ব্যাংক চার্জ, কেবল সাথে।
 - [ ] App opens from the home-screen icon **in airplane mode**. / বিমান মোডে হোম স্ক্রিনের আইকন থেকে অ্যাপ খোলে।
+- [ ] Supabase project is **active** (dashboard open, not paused). / সুপাবেস প্রকল্প চালু আছে (বিরতিতে নেই)।
+- [ ] Every surveyor **signed in and approved**, each with their own device ID (Settings → Online database → Manage surveyors). / প্রত্যেক জরিপকারী সাইন ইন ও অনুমোদিত, আলাদা ডিভাইস আইডিসহ।
+- [ ] Settings → Online database shows **Everything is uploaded** on each phone. / প্রতিটি ফোনে “সব আপলোড হয়েছে” দেখায়।
 - [ ] App updated (open it online once; tap *Update now* if shown). / অ্যাপ হালনাগাদ (একবার অনলাইনে খুলুন)।
 - [ ] Settings: Device ID set and **different on every phone**; team list and surveyor name correct. / ডিভাইস আইডি প্রতিটি ফোনে আলাদা; দলের তালিকা ঠিক।
 - [ ] **Demo mode OFF.** / ডেমো মোড বন্ধ।

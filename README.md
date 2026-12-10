@@ -6,6 +6,7 @@ Leaflet, installable on Android, works with no network once installed.
 
 - Field guide (EN + BN): [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 - Night-before checklist: [docs/NIGHT_BEFORE_CHECKLIST.md](docs/NIGHT_BEFORE_CHECKLIST.md)
+- Online database + sign-in set-up (Supabase): [docs/DATABASE_SETUP.md](docs/DATABASE_SETUP.md)
 - Placeholders you still need to fill: see “Open items” below.
 
 ## Project layout
@@ -17,6 +18,8 @@ Leaflet, installable on Android, works with no network once installed.
 | `src/forms.ts` | All 11 forms: fields, units, ranges, options (EN/BN), data-dictionary text, computed fields |
 | `src/lib/` | Calculations: levelling, datum, crest geometry, freeboard, bigha, polygon area, duplicates, UTM |
 | `src/export/` | Backup/merge and the publication export (xlsx, csv, geojson, kml, photos, checksums, methods) |
+| `src/cloud/` | Sign-in and approval gate, upload of records and photos to Supabase, admin download |
+| `supabase/schema.sql` | Database tables and security rules (run once in the Supabase SQL editor) |
 | `tests/` | Unit tests (`npm test`) |
 
 ## Run on a computer
@@ -42,7 +45,10 @@ Leaflet, installable on Android, works with no network once installed.
 ## Deploy to GitHub Pages (step by step)
 
 **Current set-up:** the site is published from the `gh-pages` branch, built on this PC with
-`npm run deploy` (builds without the SW26 file and pushes `dist/` to `gh-pages`).
+`npm run deploy` (builds without the SW26 file and pushes `dist/` to `gh-pages`). It needs
+`.env.local` with the Supabase address and public key (see [docs/DATABASE_SETUP.md](docs/DATABASE_SETUP.md));
+without it the deploy stops, so the public site is never published without sign-in.
+Local builds without `.env.local` run in local-only mode (no sign-in, no upload).
 
 **Optional automatic deploys:** run `gh auth refresh -h github.com -s workflow` once, copy
 `docs/github-actions-deploy.yml` to `.github/workflows/deploy.yml`, push, and set

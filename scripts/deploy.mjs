@@ -8,6 +8,18 @@ import path from 'node:path';
 const SW = 'data/raw/Water_Level_Daily_High-Low_(Tidal)_SW26_2607123636.xlsx';
 const tmp = path.resolve('..', 'sw26-hold.xlsx'); // same drive, outside the repo
 const run = (c, o = {}) => execSync(c, { stdio: 'inherit', ...o });
+
+// The public site must be connected to the database (sign-in + approval). Refuse to publish without it.
+const env = fs.existsSync('.env.local') ? fs.readFileSync('.env.local', 'utf8') : '';
+const val = (k) => (env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1] ?? '').trim();
+if (!val('VITE_SUPABASE_URL') || !val('VITE_SUPABASE_ANON_KEY')) {
+  console.error('\n.env.local is missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.\nSee docs/DATABASE_SETUP.md. Not deploying an app without sign-in.\n');
+  process.exit(1);
+}
+if (/service_role/.test(Buffer.from((val('VITE_SUPABASE_ANON_KEY').split('.')[1] || ''), 'base64').toString())) {
+  console.error('\nVITE_SUPABASE_ANON_KEY is the SECRET service_role key. Use the anon / publishable key.\n');
+  process.exit(1);
+}
 const had = fs.existsSync(SW);
 if (had) fs.renameSync(SW, tmp);
 try {

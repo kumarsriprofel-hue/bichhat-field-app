@@ -11,6 +11,7 @@ import { loadRefs, refDataFor, Refs } from '../refs';
 import { validate } from '../validate';
 import { findDuplicates } from '../lib/calc';
 import type { Data, GpsData, Rec } from '../types';
+import { syncNow } from '../cloud/sync';
 
 export function RecordEdit({ id }: { id: string }) {
   const { t, tl } = useT();
@@ -96,6 +97,7 @@ export function RecordEdit({ id }: { id: string }) {
     setRec(saved);
     if (saved.form === 'SESSION' && !s.active_session_id) await update({ active_session_id: saved.record_id });
     setMsg({ kind: 'ok', text: `✔ ${t('saved')}: ${saved.record_id}` });
+    void syncNow();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -103,6 +105,7 @@ export function RecordEdit({ id }: { id: string }) {
     const reason = await dlg.promptText(`${t('void')} ${rec!.record_id}. ${t('void_reason')}:`);
     if (!reason) return;
     await voidRecord(rec!.record_id, reason, s.surveyor);
+    void syncNow();
     setRec((await db.records.get(rec!.record_id)) ?? null);
   }
 

@@ -890,3 +890,15 @@ svg.profile {
   max-height: 30vh;
   overflow: auto;
 }
+
+/* ── sign-in and online database ── */
+.auth-main { max-width: 460px; margin: 0 auto; padding: 16px; }
+.auth-logo { text-align: center; margin: 18px 0 8px; }
+.auth-card { display: flex; flex-direction: column; gap: 6px; }
+.auth-card .btn.big { margin-top: 8px; }
+.tabs2 { margin-bottom: 4px; }
+.topbar .chips .chip { padding: 2px 10px; font-size: 13px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.55); }
+.topbar .chips .chip.on { background: #fff; color: #0d5c4a; }
+.admin-box { border-top: 1px dashed #ccc; margin-top: 10px; padding-top: 10px; }
+.offline-note { text-align: center; padding: 2px 8px; background: #eef3f0; }
+pre.pre { white-space: pre-wrap; font-size: 12px; }

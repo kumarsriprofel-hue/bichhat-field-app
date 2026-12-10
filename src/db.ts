@@ -21,6 +21,7 @@ export interface Settings {
   tiles_radius_km: number;
   tiles_downloaded_utc: string | null;
   respondent_counter: number;
+  last_sync_utc: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tiles_radius_km: 3,
   tiles_downloaded_utc: null,
   respondent_counter: 0,
+  last_sync_utc: null,
 };
 
 class FieldDB extends Dexie {
@@ -49,6 +51,8 @@ class FieldDB extends Dexie {
   audio!: Table<Audio, string>;
   settings!: Table<{ key: string; value: any }, string>;
   contacts!: Table<Contact, string>;
+  /** What has been uploaded to the online database: 'rec:<record_id>' or 'photo:<photo_id>' → version key */
+  sync!: Table<{ id: string; key: string; at: string }, string>;
 
   constructor() {
     super('bichhat-field');
@@ -60,6 +64,8 @@ class FieldDB extends Dexie {
       settings: 'key',
       contacts: 'code',
     });
+    // v2: online database sync tracking (no change to existing tables)
+    this.version(2).stores({ sync: 'id' });
   }
 }
 
