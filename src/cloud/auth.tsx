@@ -113,7 +113,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     // Links in e-mails come back as #access_token=… or #error=…: read the error, then clean the address.
     const h = location.hash;
     if (/error_description=/.test(h)) setLinkError(decodeURIComponent(h.match(/error_description=([^&]*)/)![1].replace(/\+/g, ' ')));
-    if (/type=recovery/.test(h)) setRecovery(true);
+    if (/type=(recovery|invite)/.test(h)) setRecovery(true); // reset link or admin invitation: choose a password
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/');
