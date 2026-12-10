@@ -42,7 +42,7 @@ export async function buildBackup(): Promise<{ blob: Blob; name: string }> {
 
 export async function runBackup() {
   const { blob, name } = await buildBackup();
-  downloadBlob(blob, name);
+  await downloadBlob(blob, name);
 }
 
 export interface MergeReport {

@@ -317,7 +317,7 @@ function ExportSettings() {
           setRes('');
           try {
             const r = await buildPublicationExport({ includeFreeText: freeText, exactInterviewLocations: exact || freeText }, (st) => setBusy(st));
-            downloadBlob(r.blob, r.name);
+            await downloadBlob(r.blob, r.name);
             setRes(`✔ ${r.name}: ${r.total} records, ${r.photos} photos, ${r.flagged} flagged. Excluded: ${r.excluded.void} void, ${r.excluded.draft} drafts, ${r.excluded.demo} demo.`);
           } catch (e) {
             setRes(`✖ ${(e as Error).message}`);
