@@ -902,3 +902,27 @@ svg.profile {
 .admin-box { border-top: 1px dashed #ccc; margin-top: 10px; padding-top: 10px; }
 .offline-note { text-align: center; padding: 2px 8px; background: #eef3f0; }
 pre.pre { white-space: pre-wrap; font-size: 12px; }
+
+/* ---- Animated logo (sign-in page) ---- */
+.logo { overflow: visible; display: inline-block; }
+.logo-ring { fill: none; stroke: #d64531; stroke-width: 10; opacity: 0; }
+.logo-pin-drop, .logo-pin, .logo-wave, .logo-ring { transform-box: fill-box; transform-origin: 50% 100%; }
+.logo-anim .logo-pin-drop { animation: logo-drop 0.9s cubic-bezier(0.3, 0.6, 0.4, 1.4) both; }
+.logo-anim .logo-pin { animation: logo-bob 2.6s ease-in-out 1s infinite; }
+.logo-anim .logo-ring { transform-origin: 50% 50%; animation: logo-ring 2.6s ease-out 0.8s infinite; }
+.logo-anim .logo-wave { animation: logo-flow 3.2s ease-in-out infinite alternate; }
+.logo-anim .logo-map { animation: logo-fade 0.6s ease-out both; }
+@keyframes logo-drop { 0% { transform: translateY(-260px); opacity: 0; } 60% { opacity: 1; } 100% { transform: translateY(0); } }
+@keyframes logo-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes logo-ring { 0% { transform: scale(0.4); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes logo-flow { from { transform: translateX(-14px) scaleY(0.94); } to { transform: translateX(14px) scaleY(1.06); } }
+@keyframes logo-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .logo-anim * { animation: none !important; } }
+
+/* ---- Welcome card and tabs (sign-in page) ---- */
+.welcome-card h2 { margin: 0 0 6px; color: var(--accent, #0b5d4b); font-size: 1.35rem; }
+.welcome-card p { margin: 0; line-height: 1.6; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #0b5d4b; border-radius: 12px; overflow: hidden; margin: 12px 0; }
+.auth-tabs button { padding: 12px 6px; font-weight: 700; font-size: 1rem; background: #fff; color: #0b5d4b; border: 0; cursor: pointer; }
+.auth-tabs button.on { background: #0b5d4b; color: #fff; }
+.auth-sub { text-align: center; color: #0b5d4b; font-weight: 700; margin: 4px 0 0; }

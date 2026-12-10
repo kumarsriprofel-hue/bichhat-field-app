@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { useT } from '../i18n';
 import { useSettings } from '../hooks';
 import { appUrl, cloudEnabled, supabase } from './client';
+import { Logo } from '../components/Logo';
 
 export interface Profile {
   id: string;
@@ -91,6 +92,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const [gate, setGate] = useState<Gate>({ kind: 'loading' });
   const [recovery, setRecovery] = useState(false);
   const [linkError, setLinkError] = useState('');
+  // Why the last sign-in was refused (request not yet approved, or access removed).
+  const [refused, setRefused] = useState<'' | 'not_approved' | 'blocked_text'>('');
 
   const evaluate = useCallback(async () => {
     if (!supabase) return;
@@ -105,7 +108,20 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     const fetched = uid ? await fetchProfile(uid) : null;
     if (fetched && typeof fetched === 'object') writeCache(fetched);
     if (fetched === 'missing') writeCache(null);
-    setGate(decideGate({ uid, fetched, cached: readCache(), online: navigator.onLine }));
+    const g = decideGate({ uid, fetched, cached: readCache(), online: navigator.onLine });
+    if (g.kind === 'pending' || g.kind === 'blocked') {
+      // Only approved people may sign in: end the session and say why on the sign-in page.
+      setRefused(g.kind === 'blocked' ? 'blocked_text' : 'not_approved');
+      writeCache(null);
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        /* the session is dropped locally either way */
+      }
+      setGate({ kind: 'login' });
+      return;
+    }
+    setGate(g);
   }, []);
 
   useEffect(() => {
@@ -150,7 +166,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     case 'loading':
       return <AuthShell><div className="muted">…</div></AuthShell>;
     case 'login':
-      return <AuthShell><Login linkError={linkError} /></AuthShell>;
+      return <AuthShell><Login linkError={linkError} refused={refused} clearRefused={() => setRefused('')} /></AuthShell>;
     case 'need_online':
       return <AuthShell><Notice title="🌐" text="need_online" onAgain={evaluate} onSignOut={signOut} /></AuthShell>;
     case 'pending':
@@ -176,7 +192,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="auth-main">
         <div className="auth-logo">
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={72} height={72} />
+          <Logo animated size={136} />
         </div>
         {children}
       </main>
@@ -186,7 +202,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 
 type Mode = 'signin' | 'register' | 'forgot';
 
-function Login({ linkError }: { linkError: string }) {
+function Login({ linkError, refused, clearRefused }: { linkError: string; refused: '' | 'not_approved' | 'blocked_text'; clearRefused: () => void }) {
   const { t } = useT();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
@@ -201,6 +217,7 @@ function Login({ linkError }: { linkError: string }) {
     if (!supabase) return;
     setErr('');
     setOk('');
+    clearRefused();
     if (!navigator.onLine) return setErr(t('need_online'));
     // Check here (not with the browser's own pop-ups, which some phones hide) so the reason is always visible.
     if (mode === 'register' && !name.trim()) return setErr(`${t('full_name')}?`);
@@ -229,13 +246,20 @@ function Login({ linkError }: { linkError: string }) {
     }
   }
 
+  const switchTo = (m: Mode) => (setMode(m), setErr(''), setOk(''), clearRefused());
   return (
-    <form className="card auth-card" onSubmit={submit} noValidate>
-      <div className="chips tabs2">
-        <button type="button" className={`chip big ${mode === 'signin' ? 'on' : ''}`} onClick={() => (setMode('signin'), setErr(''))}>{t('sign_in')}</button>
-        <button type="button" className={`chip big ${mode === 'register' ? 'on' : ''}`} onClick={() => (setMode('register'), setErr(''), setOk(''))}>{t('register')}</button>
+    <>
+      <div className="card welcome-card">
+        <h2>{t('welcome_title')}</h2>
+        <p>{t('welcome_text')}</p>
       </div>
-      <p className="hint">{t('login_intro')}</p>
+      <div className="auth-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mode !== 'register'} className={mode !== 'register' ? 'on' : ''} onClick={() => switchTo('signin')}>{t('sign_in')}</button>
+        <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => switchTo('register')}>{t('register')}</button>
+      </div>
+    <form className="card auth-card" onSubmit={submit} noValidate>
+      {mode === 'register' && <p className="hint">{t('register_hint')}</p>}
+      {mode === 'forgot' && <p className="hint">{t('forgot_hint')}</p>}
       {mode === 'register' && (
         <label className="field">
           <span className="lbl">{t('full_name')}</span>
@@ -252,10 +276,11 @@ function Login({ linkError }: { linkError: string }) {
           <input required type="password" minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
       )}
+      {refused && <div className="warn">{t(refused)}</div>}
       {err && <div className="warn">{err}</div>}
       {ok && <div className="okmsg">{ok}</div>}
       <button className="btn primary big grow" disabled={busy}>
-        {busy ? '…' : mode === 'signin' ? t('sign_in') : mode === 'register' ? t('register') : t('send_reset')}
+        {busy ? '…' : mode === 'signin' ? t('sign_in_btn') : mode === 'register' ? t('send_request') : t('send_reset')}
       </button>
       <div className="row">
         {mode === 'signin' ? (
@@ -265,6 +290,7 @@ function Login({ linkError }: { linkError: string }) {
         ) : null}
       </div>
     </form>
+    </>
   );
 }
 
