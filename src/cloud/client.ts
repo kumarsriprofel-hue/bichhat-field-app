@@ -16,5 +16,9 @@ export const PHOTO_BUCKET = 'field-photos';
 
 /** Address that e-mail links (confirm account, reset password) send people back to. */
 export function appUrl() {
+  // Inside the Android app the page address is https://localhost/, which e-mail links cannot open: use the website.
+  if ((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) {
+    return 'https://kumarsriprofel-hue.github.io/bichhat-field-app/';
+  }
   return location.origin + import.meta.env.BASE_URL;
 }

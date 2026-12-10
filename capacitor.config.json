@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.kumarsriprofelhue.bichhat",
+  "appName": "Bichhat Field Survey",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

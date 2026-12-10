@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bichhat Field Survey</string>
+    <string name="title_activity_main">Bichhat Field Survey</string>
+    <string name="package_name">io.github.kumarsriprofelhue.bichhat</string>
+    <string name="custom_url_scheme">io.github.kumarsriprofelhue.bichhat</string>
+</resources>

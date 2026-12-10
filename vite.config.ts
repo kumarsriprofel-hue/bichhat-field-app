@@ -12,6 +12,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // The Android app (APK) ships its files inside the app, so it needs no service worker.
+      disable: process.env.APK === '1',
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'data/*.geojson', 'data/*.json'],
       manifest: {
