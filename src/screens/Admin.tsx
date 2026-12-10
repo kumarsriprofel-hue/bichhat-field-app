@@ -78,7 +78,7 @@ function UserCard({ r, self, onPatch }: { r: Row; self: boolean; onPatch: (p: Pa
     <div className="card">
       <div className="row">
         <div className="grow">
-          <b>{r.full_name || '—'}</b> {r.role === 'admin' && <span className="pill">admin</span>} {self && <span className="pill">you</span>}
+          <b>{r.full_name || '—'}</b> {r.role === 'admin' && <span className="pill">{t('lead_researcher')}</span>} {self && <span className="pill">you</span>}
           <div className="mono small">{r.email}</div>
           <div className="muted small">
             Registered {r.created_at.slice(0, 10)} · {r.n_records} records online
