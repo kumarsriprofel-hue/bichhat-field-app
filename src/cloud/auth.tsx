@@ -202,13 +202,17 @@ function Login({ linkError }: { linkError: string }) {
     setErr('');
     setOk('');
     if (!navigator.onLine) return setErr(t('need_online'));
+    // Check here (not with the browser's own pop-ups, which some phones hide) so the reason is always visible.
+    if (mode === 'register' && !name.trim()) return setErr(`${t('full_name')}?`);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr(`${t('email')}?`);
+    if (mode === 'register' && password.length < 8) return setErr(t('new_password'));
+    if (mode === 'signin' && !password) return setErr(`${t('password')}?`);
     setBusy(true);
     try {
       if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) setErr(error.message);
       } else if (mode === 'register') {
-        if (password.length < 8) return setErr(t('new_password'));
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: appUrl() } });
         if (error) setErr(error.message);
         else if (data.user && data.user.identities?.length === 0) setErr('This email is already registered. Sign in instead.');
@@ -226,7 +230,7 @@ function Login({ linkError }: { linkError: string }) {
   }
 
   return (
-    <form className="card auth-card" onSubmit={submit}>
+    <form className="card auth-card" onSubmit={submit} noValidate>
       <div className="chips tabs2">
         <button type="button" className={`chip big ${mode === 'signin' ? 'on' : ''}`} onClick={() => (setMode('signin'), setErr(''))}>{t('sign_in')}</button>
         <button type="button" className={`chip big ${mode === 'register' ? 'on' : ''}`} onClick={() => (setMode('register'), setErr(''), setOk(''))}>{t('register')}</button>
@@ -272,6 +276,7 @@ function SetNewPassword({ onDone }: { onDone: () => void }) {
   return (
     <form
       className="card auth-card"
+      noValidate
       onSubmit={async (e) => {
         e.preventDefault();
         if (pw.length < 8) return setErr(t('new_password'));
