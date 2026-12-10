@@ -146,7 +146,11 @@ function Shell({ demo }: { demo: boolean }) {
       )}
       {offlineReady && <div className="okmsg">{t('offline_ready')}</div>}
       {offline && <div className="muted small offline-note">{t('offline_signed_in')}</div>}
-      <main>{screen}</main>
+      <main>
+        {screen}
+        {/* developer info + all apps by Profal Kumar, on the home, settings and guide screens */}
+        {(!top || top === 'settings' || top === 'guide') && <pk-dev-footer current="bichhat" />}
+      </main>
       <nav className="tabbar">
         {tabs.map(([p, ico, label]) => (
           <button key={p} className={active === p || (p === '/' && (active === '/new' || active === '/rec')) ? 'on' : ''} onClick={() => navigate(p)}>

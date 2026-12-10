@@ -196,6 +196,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
         {children}
       </main>
+      <pk-dev-footer current="bichhat" class="auth-dev" />
     </div>
   );
 }

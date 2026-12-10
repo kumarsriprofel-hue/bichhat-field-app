@@ -71,6 +71,13 @@ main {
   max-width: 820px;
   margin: 0 auto;
 }
+pk-dev-footer {
+  display: block;
+  margin: 8px 0 calc(72px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f172a;
+}
 .page {
   padding: 12px 12px 24px;
 }
@@ -926,3 +933,7 @@ pre.pre { white-space: pre-wrap; font-size: 12px; }
 .auth-tabs button { padding: 12px 6px; font-weight: 700; font-size: 1rem; background: #fff; color: #0b5d4b; border: 0; cursor: pointer; }
 .auth-tabs button.on { background: #0b5d4b; color: #fff; }
 .auth-sub { text-align: center; color: #0b5d4b; font-weight: 700; margin: 4px 0 0; }
+.auth pk-dev-footer.auth-dev {
+  margin: 24px 0 0;
+  border-radius: 0;
+}
