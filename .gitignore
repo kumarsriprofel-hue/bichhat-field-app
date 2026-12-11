@@ -7,3 +7,4 @@ tsconfig.tsbuildinfo
 data/raw/*SW26*
 public/data/sw26.json
 apk
+dist-apk

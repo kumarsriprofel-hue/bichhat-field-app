@@ -8,7 +8,8 @@ const BASE = process.env.BASE_PATH ?? '/bichhat-field-app/';
 
 export default defineConfig({
   base: BASE,
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // BUILD_ID identifies this exact build; the Android app compares it with the website's to self-update.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_ID__: JSON.stringify(process.env.BUILD_ID ?? `dev-${Date.now()}`) },
   plugins: [
     react(),
     VitePWA({

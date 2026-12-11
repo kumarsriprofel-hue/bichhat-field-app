@@ -12,3 +12,5 @@ declare namespace JSX {
     'pk-dev-footer': { current?: string; 'logo-color'?: string; class?: string };
   }
 }
+
+declare const __BUILD_ID__: string;

@@ -4,10 +4,14 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import JSZip from 'jszip';
 
 const SW = 'data/raw/Water_Level_Daily_High-Low_(Tidal)_SW26_2607123636.xlsx';
 const tmp = path.resolve('..', 'sw26-hold.xlsx'); // same drive, outside the repo
 const run = (c, o = {}) => execSync(c, { stdio: 'inherit', ...o });
+// One id for this release: the website and the Android app bundle built from the same code share it.
+const BUILD_ID = `${new Date().toISOString().replace(/[-:]/g, '').slice(0, 13)}-${execSync('git rev-parse --short HEAD').toString().trim()}`;
+const SITE = 'https://kumarsriprofel-hue.github.io/bichhat-field-app/';
 
 // The public site must be connected to the database (sign-in + approval). Refuse to publish without it.
 const env = fs.existsSync('.env.local') ? fs.readFileSync('.env.local', 'utf8') : '';
@@ -24,11 +28,31 @@ const had = fs.existsSync(SW);
 if (had) fs.renameSync(SW, tmp);
 try {
   run('npm test');
-  run('npm run build');
+  run('npm run build', { env: { ...process.env, BUILD_ID } });
+  // Same code built for the Android app (served from the app itself, no service worker).
+  run('npx vite build --outDir dist-apk --emptyOutDir', { env: { ...process.env, BUILD_ID, BASE_PATH: '/', APK: '1' } });
 } finally {
   if (had) fs.renameSync(tmp, SW);
   // restore the local sw26.json for local development
   run('npm run data', { stdio: 'ignore' });
+}
+// Publish the Android app bundle next to the website; installed APKs download it and update themselves.
+{
+  const zip = new JSZip();
+  const add = (dir, rel = '') => {
+    for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) add(dir, r);
+      else zip.file(r, fs.readFileSync(path.join(dir, r)));
+    }
+  };
+  add('dist-apk');
+  fs.mkdirSync('dist/app-update', { recursive: true });
+  const name = `bundle-${BUILD_ID}.zip`;
+  fs.writeFileSync(path.join('dist/app-update', name), await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  fs.writeFileSync('dist/app-update/latest.json', JSON.stringify({ version: BUILD_ID, url: `${SITE}app-update/${name}` }, null, 2));
+  fs.rmSync('dist-apk', { recursive: true, force: true });
+  console.log(`App update bundle ${BUILD_ID} prepared.`);
 }
 const remote = execSync('git remote get-url origin').toString().trim();
 fs.writeFileSync('dist/.nojekyll', '');

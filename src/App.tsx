@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Logo } from './components/Logo';
 import { Celebrate } from './components/Celebrate';
+import { onUpdateReady } from './cloud/appUpdate';
 import { DEFAULT_SETTINGS, getSettings, requestPersistence, setSetting, Settings } from './db';
 import { LangCtx, useT } from './i18n';
 import { navigate, SettingsCtx, useSettings } from './hooks';
@@ -73,6 +74,9 @@ function Shell({ demo }: { demo: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, profile?.device_id]);
   const [online, setOnline] = useState(navigator.onLine);
+  // Android app: a newer version downloaded in the background, ready to switch to.
+  const [nativeUpdate, setNativeUpdate] = useState<null | (() => Promise<void>)>(null);
+  useEffect(() => onUpdateReady((apply) => setNativeUpdate(() => apply)), []);
   const {
     needRefresh: [needRefresh],
     offlineReady: [offlineReady, setOfflineReady],
@@ -139,6 +143,14 @@ function Shell({ demo }: { demo: boolean }) {
         </span>
       </header>
       {demo && <div className="demo-banner">{t('demo_banner')}</div>}
+      {nativeUpdate && !needRefresh && (
+        <div className="okmsg row">
+          {t('update_ready')}{' '}
+          <button className="btn primary" onClick={() => void nativeUpdate()}>
+            {t('reload')}
+          </button>
+        </div>
+      )}
       {needRefresh && (
         <div className="okmsg row">
           {t('update_ready')}{' '}
