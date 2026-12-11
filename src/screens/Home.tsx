@@ -8,6 +8,9 @@ import { dhakaDate, dhakaHm } from '../lib/time';
 import { useDialog } from '../components/inputs';
 import { runBackup } from '../export/backup';
 import type { FormCode } from '../types';
+import { HeroBanner } from '../components/HeroBanner';
+import { usePending } from '../cloud/CloudCard';
+import { cloudEnabled } from '../cloud/client';
 
 export function Home() {
   const { t, tl, lang } = useT();
@@ -16,6 +19,9 @@ export function Home() {
   const recs = useLiveQuery(() => db.records.where('local_date').equals(today).filter((r) => !r.void && r.demo === s.demo_mode).toArray(), [today, s.demo_mode]) ?? [];
   const session = useLiveQuery(() => (s.active_session_id ? db.records.get(s.active_session_id) : undefined), [s.active_session_id]);
   const drafts = useLiveQuery(() => db.records.where('status').equals('draft').filter((r) => !r.void && r.demo === s.demo_mode).toArray(), [s.demo_mode]) ?? [];
+  const allSaved = useLiveQuery(() => db.records.where('status').equals('saved').filter((r) => !r.void && r.demo === s.demo_mode).count(), [s.demo_mode]) ?? 0;
+  const photoCount = useLiveQuery(() => db.photos.count(), []) ?? 0;
+  const pending = usePending();
   const [est, setEst] = useState<{ usage: number; quota: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const dlg = useDialog();
@@ -42,7 +48,24 @@ export function Home() {
   }
 
   return (
-    <div className="page">
+    <div className="page home">
+      <HeroBanner>
+        <div className="hero-greet">{t(greeting())}{s.surveyor ? ',' : ''}</div>
+        {s.surveyor && <div className="hero-name">{s.surveyor}</div>}
+        <div className="hero-date">📅 {bnNum(today, lang)}</div>
+      </HeroBanner>
+
+      <div className="stats">
+        <div className="stat s1"><span className="stat-ico">📝</span><b>{bnNum(recs.filter((r) => r.status === 'saved').length, lang)}</b><span>{t('stat_today')}</span></div>
+        <div className="stat s2"><span className="stat-ico">🗂</span><b>{bnNum(allSaved, lang)}</b><span>{t('stat_total')}</span></div>
+        <div className="stat s3"><span className="stat-ico">📷</span><b>{bnNum(photoCount, lang)}</b><span>{t('stat_photos')}</span></div>
+        <div className="stat s4">
+          <span className="stat-ico">☁</span>
+          <b>{cloudEnabled ? bnNum(pending.records + pending.photos, lang) : '—'}</b>
+          <span>{t('stat_pending')}</span>
+        </div>
+      </div>
+
       {needSetup && (
         <button className="warn big block" onClick={() => navigate('/settings')}>
           ⚙ {t('setup_needed')}
@@ -101,7 +124,7 @@ export function Home() {
         ) : (
           <div className="counts">
             {counts.map(({ f, n }) => (
-              <div key={f.code} className="count" style={{ borderColor: f.color }}>
+              <div key={f.code} className="count" style={{ borderColor: f.color, '--fc': f.color } as React.CSSProperties}>
                 <span>
                   {f.icon} {tl(f.short)}
                 </span>
@@ -147,6 +170,11 @@ export function Home() {
   );
 }
 
+function greeting(): 'greet_morning' | 'greet_afternoon' | 'greet_evening' {
+  const h = Number(dhakaHm().slice(0, 2));
+  return h < 12 ? 'greet_morning' : h < 17 ? 'greet_afternoon' : 'greet_evening';
+}
+
 export function NewRecord() {
   const { t, tl } = useT();
   const { s, update } = useSettings();
@@ -174,7 +202,7 @@ export function NewRecord() {
       {!hasSession && <div className="warn">{t('no_session')}</div>}
       <div className="form-grid">
         {FORMS.map((f) => (
-          <button key={f.code} className="form-btn" style={{ borderColor: f.color }} disabled={f.code !== 'SESSION' && !hasSession} onClick={() => start(f.code)}>
+          <button key={f.code} className="form-btn" style={{ borderColor: f.color, '--fc': f.color } as React.CSSProperties} disabled={f.code !== 'SESSION' && !hasSession} onClick={() => start(f.code)}>
             <span className="ico">{f.icon}</span>
             <span>{tl(f.title)}</span>
           </button>

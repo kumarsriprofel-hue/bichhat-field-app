@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { Logo } from './components/Logo';
+import { Celebrate } from './components/Celebrate';
 import { DEFAULT_SETTINGS, getSettings, requestPersistence, setSetting, Settings } from './db';
 import { LangCtx, useT } from './i18n';
 import { navigate, SettingsCtx, useSettings } from './hooks';
@@ -128,6 +130,7 @@ function Shell({ demo }: { demo: boolean }) {
     <div className={`app ${demo ? 'is-demo' : ''}`}>
       <header className="topbar">
         <span className="brand" onClick={() => navigate('/')}>
+          <span className="brand-logo"><Logo size={30} /></span>
           {t('app')}
         </span>
         <span className={`net ${online ? 'on' : 'off'}`}>
@@ -151,6 +154,7 @@ function Shell({ demo }: { demo: boolean }) {
         {/* developer info + all apps by Profal Kumar, on the home, settings and guide screens */}
         {(!top || top === 'settings' || top === 'guide') && <pk-dev-footer current="bichhat" />}
       </main>
+      <Celebrate />
       <nav className="tabbar">
         {tabs.map(([p, ico, label]) => (
           <button key={p} className={active === p || (p === '/' && (active === '/new' || active === '/rec')) ? 'on' : ''} onClick={() => navigate(p)}>

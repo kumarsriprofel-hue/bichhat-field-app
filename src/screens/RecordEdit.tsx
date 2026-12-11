@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyComputed, FORM_BY_CODE, visibleFields } from '../forms';
 import { autosave, commitRecord, db, voidRecord } from '../db';
+import { celebrateSave } from '../components/Celebrate';
 import { useT } from '../i18n';
 import { navigate, useSettings } from '../hooks';
 import { GpsPanel } from '../components/GpsPanel';
@@ -97,6 +98,7 @@ export function RecordEdit({ id }: { id: string }) {
     setRec(saved);
     if (saved.form === 'SESSION' && !s.active_session_id) await update({ active_session_id: saved.record_id });
     setMsg({ kind: 'ok', text: `✔ ${t('saved')}: ${saved.record_id}` });
+    celebrateSave(await db.records.where('local_date').equals(saved.local_date).filter((r) => r.status === 'saved' && !r.void && r.demo === saved.demo).count());
     void syncNow();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
